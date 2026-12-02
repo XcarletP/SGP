@@ -1,6 +1,6 @@
 # Documentación del proyecto SGP
 
-Esta carpeta contiene la documentación técnica y de diseño del Sistema de Gestión y Seguimiento de Prácticas Profesionales.
+Esta carpeta contiene la documentación técnica y de diseño del SGP
 
 ## Contenido
 
