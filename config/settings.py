@@ -162,7 +162,7 @@ SESSION_SAVE_EVERY_REQUEST = True
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
-SECURE_REFERRER_POLICY = 'no-referrer'  # el token del enlace externo no se filtra por "Referer"
+SECURE_REFERRER_POLICY = 'strict-origin'  # solo envía el dominio: el token del enlace externo no se filtra y el navegador manda un Origin válido para CSRF
 X_FRAME_OPTIONS = 'DENY'
 # Nginx termina HTTPS y avisa a Django con esta cabecera
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
