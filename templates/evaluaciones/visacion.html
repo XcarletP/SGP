@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block titulo %}Visación final{% endblock %}
+{% block contenido %}
+<h1>Visación final</h1>
+<p class="subtitulo">Revise los requisitos de cierre y valide la finalización de la práctica profesional (UI-06).</p>
+
+<div class="tabla-contenedor"><table>
+    <thead><tr><th scope="col">Estudiante</th><th scope="col">Empresa</th><th scope="col">Horas aprobadas</th><th scope="col">Estado</th><th scope="col">Requisitos</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+    <tbody>
+    {% for expediente, pendientes in filas %}
+    <tr>
+        <td>{{ expediente.estudiante.nombre_completo }}</td>
+        <td>{{ expediente.convenio.empresa.razon_social }}</td>
+        <td>{{ expediente.horas_acumuladas_aprobadas|floatformat:"-2" }}/{{ expediente.horas_totales_requeridas }}</td>
+        <td><span class="estado estado-{{ expediente.estado_practica }}">{{ expediente.get_estado_practica_display }}</span></td>
+        <td>{% if pendientes %}<span class="estado estado-Observado">{{ pendientes|length }} pendiente(s)</span>{% else %}<span class="estado estado-Aprobado">Pendiente de visación</span>{% endif %}</td>
+        <td><a class="boton boton-secundario" href="{% url 'practicas:expediente' expediente.id_practica %}">Revisar expediente</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No hay prácticas en curso o en cierre.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block titulo %}Evaluación de desempeño laboral{% endblock %}
+{% block clase_body %}pagina-externa{% endblock %}
+{% block contenido %}
+<h1>Evaluación de desempeño laboral</h1>
+<p class="subtitulo">Pauta del Supervisor Empresarial (RF08). Este enlace es de un solo uso.</p>
+<div class="tarjeta">
+    <dl class="datos">
+        <dt>Estudiante</dt><dd>{{ practica.estudiante.nombre_completo }}</dd>
+        <dt>Empresa</dt><dd>{{ practica.empresa.razon_social }}</dd>
+        <dt>Horas aprobadas</dt><dd>{{ practica.horas_acumuladas_aprobadas|floatformat:"-2" }} de {{ practica.horas_totales_requeridas }}</dd>
+    </dl>
+</div>
+<div class="tarjeta">
+    <form method="post" novalidate data-validar>
+        {% csrf_token %}
+        {% include 'comun/_campos.html' %}
+        <div class="acciones"><button type="submit" class="boton">Registrar evaluación</button></div>
+    </form>
+</div>
+{% endblock %}
