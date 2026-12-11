@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block titulo %}Seguimiento académico{% endblock %}
+{% block contenido %}
+<h1>Panel de seguimiento académico</h1>
+<p class="subtitulo">Revise el avance de sus estudiantes y registre la evaluación académica (UI-05).</p>
+
+<div class="indicadores">
+    <div class="indicador"><span>Estudiantes asignados</span><strong>{{ total_asignados }}</strong></div>
+    <div class="indicador"><span>Bitácoras pendientes de validación</span><strong>{{ total_bitacoras_pendientes }}</strong></div>
+    <div class="indicador"><span>Evaluaciones académicas pendientes</span><strong>{{ total_evaluaciones_pendientes }}</strong></div>
+</div>
+
+<div class="tabla-contenedor"><table>
+    <caption>Mis estudiantes</caption>
+    <thead><tr><th scope="col">Estudiante</th><th scope="col">Empresa</th><th scope="col">Avance</th><th scope="col">Estado</th><th scope="col">Alertas</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+    <tbody>
+    {% for e in expedientes %}
+    <tr>
+        <td>{{ e.estudiante.nombre_completo }}</td>
+        <td>{{ e.convenio.empresa.razon_social }}</td>
+        <td>{{ e.porcentaje_avance }}% ({{ e.horas_acumuladas_aprobadas|floatformat:"-2" }}/{{ e.horas_totales_requeridas }} h)</td>
+        <td><span class="estado estado-{{ e.estado_practica }}">{{ e.get_estado_practica_display }}</span></td>
+        <td>
+            {% if e.bitacoras_pendientes %}<span class="estado estado-Pendiente">{{ e.bitacoras_pendientes }} bitácora(s) sin revisar</span><br>{% endif %}
+            {% if e.estado_practica == 'EnCurso' or e.estado_practica == 'EnCierre' %}{% if not e.academica_completa %}<span class="estado estado-Pendiente">Evaluación sin registrar</span>{% endif %}{% endif %}
+        </td>
+        <td>
+            <a class="boton boton-secundario" href="{% url 'practicas:expediente' e.id_practica %}">Seguimiento</a>
+            {% if e.estado_practica == 'EnCurso' or e.estado_practica == 'EnCierre' %}
+            <a class="boton" href="{% url 'evaluaciones:academica' e.id_practica %}">Evaluar</a>
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No tiene estudiantes asignados.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

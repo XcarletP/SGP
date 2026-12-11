@@ -1,0 +1,61 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}SGP{% endblock %} | Instituto Técnico del Pacífico</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="{% block clase_body %}{% endblock %}">
+    <a class="saltar-contenido" href="#contenido-principal">Saltar al contenido</a>
+
+    <header class="encabezado">
+        <div class="marca">
+            <span class="marca-logo" aria-hidden="true">ITP</span>
+            <div class="marca-nombre">
+                <strong>Instituto Técnico del Pacífico</strong>
+                <span>Gestión y seguimiento de prácticas</span>
+            </div>
+        </div>
+        {% if user.is_authenticated %}
+        <div class="usuario-actual">
+            {{ user.nombre_completo }}<br><span>{{ rol_actual }}</span>
+        </div>
+        {% endif %}
+    </header>
+
+    <div class="contenedor">
+        {% if user.is_authenticated %}
+        <nav class="menu-lateral" aria-label="Menú principal">
+            <div>
+                <h2>MENÚ</h2>
+                <ul>
+                    {% for etiqueta, ruta in menu_rol %}
+                    {% url ruta as url_menu %}
+                    <li><a href="{{ url_menu }}" {% if request.path == url_menu %}aria-current="page"{% endif %}>{{ etiqueta }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <form class="cerrar-sesion" method="post" action="{% url 'usuarios_rbac:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="boton boton-secundario">Cerrar sesión</button>
+            </form>
+        </nav>
+        {% endif %}
+
+        <main id="contenido-principal" class="contenido" tabindex="-1">
+            {% if messages %}
+            <ul class="mensajes" role="status" aria-live="polite">
+                {% for mensaje in messages %}
+                <li class="mensaje mensaje-{{ mensaje.tags }}">{{ mensaje }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% block contenido %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="{% static 'js/validaciones.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

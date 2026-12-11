@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block titulo %}Contraseña actualizada{% endblock %}
+{% block contenido %}
+<h1>Contraseña actualizada</h1>
+<div class="tarjeta">
+    <p>Su contraseña fue cambiada. Ya puede iniciar sesión.</p>
+    <div class="acciones"><a class="boton" href="{% url 'usuarios_rbac:login' %}">Iniciar sesión</a></div>
+</div>
+{% endblock %}

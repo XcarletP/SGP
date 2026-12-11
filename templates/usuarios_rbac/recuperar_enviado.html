@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block titulo %}Recuperar contraseña{% endblock %}
+{% block contenido %}
+<h1>Revise su correo</h1>
+<div class="tarjeta">
+    <p>Si el correo ingresado corresponde a una cuenta activa, se envió un enlace para crear una nueva contraseña.</p>
+    <div class="acciones"><a class="boton" href="{% url 'usuarios_rbac:login' %}">Volver al inicio de sesión</a></div>
+</div>
+{% endblock %}

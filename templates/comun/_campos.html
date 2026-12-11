@@ -1,0 +1,14 @@
+{% comment %}Dibuja los campos de un formulario con su etiqueta, ayuda y errores accesibles.{% endcomment %}
+{% if formulario.non_field_errors %}
+<div class="mensaje mensaje-error" role="alert">
+    {% for error in formulario.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+</div>
+{% endif %}
+{% for campo in formulario %}
+<div class="grupo{% if campo.errors %} con-error{% endif %}">
+    <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} <span class="obligatorio" aria-hidden="true">*</span>{% endif %}</label>
+    {{ campo }}
+    {% if campo.help_text %}<p class="ayuda">{{ campo.help_text }}</p>{% endif %}
+    {% for error in campo.errors %}<p class="error-campo" role="alert">{{ error }}</p>{% endfor %}
+</div>
+{% endfor %}

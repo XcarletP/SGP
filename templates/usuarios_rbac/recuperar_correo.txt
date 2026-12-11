@@ -1,0 +1,10 @@
+Hola {{ user.nombre_completo }}:
+
+Se solicitó crear una nueva contraseña para su cuenta del SGP.
+Ingrese al siguiente enlace (válido por tiempo limitado y de un solo uso):
+
+{{ protocol }}://{{ domain }}{% url 'usuarios_rbac:recuperar_confirmar' uidb64=uid token=token %}
+
+Si usted no lo solicitó, ignore este mensaje.
+
+Sistema de Gestión de Prácticas - Instituto Técnico del Pacífico

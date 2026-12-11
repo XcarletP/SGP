@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+<p class="subtitulo">{{ expediente.estudiante.nombre_completo }} — {{ expediente.convenio.empresa.razon_social }} — expediente N° {{ expediente.id_practica }}</p>
+<div class="tarjeta">
+    <form method="post" novalidate data-validar>
+        {% csrf_token %}
+        {% include 'comun/_campos.html' %}
+        <div class="acciones">
+            <button type="submit" class="boton">Guardar evaluación</button>
+            <a class="boton boton-secundario" href="{% url 'practicas:expediente' expediente.id_practica %}">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

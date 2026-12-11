@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block titulo %}Recuperar contraseña{% endblock %}
+{% block contenido %}
+<h1>Recuperar contraseña</h1>
+<p class="subtitulo">Ingrese el correo de su cuenta. Si existe, recibirá un enlace para crear una nueva contraseña.</p>
+<div class="tarjeta">
+    <form method="post" novalidate data-validar>
+        {% csrf_token %}
+        <div class="grupo{% if form.email.errors %} con-error{% endif %}">
+            <label for="id_email">Correo electrónico <span class="obligatorio" aria-hidden="true">*</span></label>
+            <input type="email" name="email" id="id_email" class="campo" required aria-required="true" autocomplete="email">
+            {% for error in form.email.errors %}<p class="error-campo" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="acciones">
+            <button type="submit" class="boton">Enviar enlace</button>
+            <a class="boton boton-secundario" href="{% url 'usuarios_rbac:login' %}">Volver al inicio de sesión</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
