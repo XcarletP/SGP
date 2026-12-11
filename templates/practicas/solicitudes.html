@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block titulo %}Solicitudes y expedientes{% endblock %}
+{% block contenido %}
+<h1>Solicitudes y expedientes</h1>
+<p class="subtitulo">{% if user.es_docente %}Expedientes de sus estudiantes asignados.{% else %}Todas las solicitudes y prácticas registradas.{% endif %}</p>
+
+<form method="get" class="acciones" style="margin-bottom:16px">
+    <label for="filtro-estado" style="margin:0">Filtrar por estado</label>
+    <select id="filtro-estado" name="estado" style="max-width:260px">
+        <option value="">Todos</option>
+        {% for valor, etiqueta in estados %}
+        <option value="{{ valor }}" {% if valor == estado_actual %}selected{% endif %}>{{ etiqueta }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="boton boton-secundario">Filtrar</button>
+</form>
+
+<div class="tabla-contenedor"><table>
+    <thead><tr>
+        <th scope="col">N°</th><th scope="col">Estudiante</th><th scope="col">Empresa</th><th scope="col">Estado</th>
+        <th scope="col">Avance</th><th scope="col">Docente</th><th scope="col"><span class="sr-only">Acciones</span></th>
+    </tr></thead>
+    <tbody>
+    {% for e in expedientes %}
+    <tr>
+        <td>{{ e.id_practica }}</td>
+        <td>{{ e.estudiante.nombre_completo }}<br><small>{{ e.estudiante.rut }}</small></td>
+        <td>{{ e.convenio.empresa.razon_social }}</td>
+        <td><span class="estado estado-{{ e.estado_practica }}">{{ e.get_estado_practica_display }}</span></td>
+        <td>{{ e.horas_acumuladas_aprobadas|floatformat:"-2" }}/{{ e.horas_totales_requeridas }} h ({{ e.porcentaje_avance }}%)</td>
+        <td>{{ e.docente.nombre_completo|default:"—" }}</td>
+        <td><a class="boton boton-secundario" href="{% url 'practicas:expediente' e.id_practica %}">{% if user.es_secretaria and e.estado_practica == 'Solicitada' %}Revisar{% else %}Ver{% endif %}</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No hay expedientes para mostrar.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block titulo %}Nueva solicitud de práctica{% endblock %}
+{% block contenido %}
+<h1>Nueva solicitud de práctica</h1>
+<p class="subtitulo">UI-02. Los campos marcados con <span class="obligatorio">*</span> son obligatorios.</p>
+
+{% if activa %}
+<p class="aviso">Ya tiene una práctica activa (expediente N° {{ activa.id_practica }}, estado {{ activa.get_estado_practica_display }}). No puede registrar otra solicitud.</p>
+{% else %}
+<form method="post" enctype="multipart/form-data" novalidate data-validar>
+    {% csrf_token %}
+    <div class="tarjeta">
+        <h2 class="seccion" style="margin-top:0">Datos personales</h2>
+        <dl class="datos">
+            <dt>Nombre</dt><dd>{{ usuario.nombre_completo }}</dd>
+            <dt>RUT</dt><dd>{{ usuario.rut }}</dd>
+            <dt>Correo</dt><dd>{{ usuario.correo }}</dd>
+        </dl>
+    </div>
+    <div class="tarjeta">
+        <h2 class="seccion" style="margin-top:0">Información de la práctica</h2>
+        <p class="ayuda" style="margin-bottom:12px">Si la empresa no aparece en el catálogo, solicite a Secretaría de Prácticas su incorporación.</p>
+        {% include 'comun/_campos.html' %}
+    </div>
+    <div class="acciones">
+        <button type="submit" class="boton">Enviar solicitud</button>
+        <a class="boton boton-secundario" href="{% url 'practicas:panel_estudiante' %}">Cancelar</a>
+    </div>
+</form>
+{% endif %}
+{% endblock %}

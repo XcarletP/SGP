@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block titulo %}Expediente {{ expediente.id_practica }}{% endblock %}
+{% block contenido %}
+<h1>Expediente de práctica N° {{ expediente.id_practica }}</h1>
+<p class="subtitulo"><span class="estado estado-{{ expediente.estado_practica }}">{{ expediente.get_estado_practica_display }}</span></p>
+
+<div class="tarjeta">
+    <dl class="datos">
+        <dt>Estudiante</dt><dd>{{ expediente.estudiante.nombre_completo }} ({{ expediente.estudiante.rut }})</dd>
+        <dt>Empresa</dt><dd>{{ expediente.empresa.razon_social }}</dd>
+        <dt>Convenio</dt><dd>N° {{ expediente.convenio.id_convenio }} — vigente hasta {{ expediente.convenio.fecha_termino|date:"d/m/Y" }}</dd>
+        <dt>Período</dt><dd>{{ expediente.fecha_inicio_practica|date:"d/m/Y" }} al {{ expediente.fecha_termino_practica|date:"d/m/Y"|default:"—" }}</dd>
+        <dt>Horas aprobadas</dt><dd>{{ expediente.horas_acumuladas_aprobadas|floatformat:"-2" }} de {{ expediente.horas_totales_requeridas }} ({{ expediente.porcentaje_avance }}%)</dd>
+        <dt>Docente Supervisor</dt><dd>{{ expediente.docente.nombre_completo|default:"Por asignar" }}</dd>
+        <dt>Supervisor Empresarial</dt><dd>{% if expediente.supervisor_empresarial %}{{ expediente.supervisor_empresarial.nombre_completo }} ({{ expediente.supervisor_empresarial.correo }}){% else %}Por asignar{% endif %}</dd>
+        {% if expediente.observacion %}<dt>Observación</dt><dd>{{ expediente.observacion }}</dd>{% endif %}
+    </dl>
+</div>
+
+{% if form_validar %}
+<div class="tarjeta">
+    <h2 class="seccion" style="margin-top:0">Validar solicitud (Secretaría)</h2>
+    <p class="ayuda" style="margin-bottom:12px">Al validar se asignan los tutores y se descuenta un cupo del convenio (RN01).</p>
+    <form method="post" action="{% url 'practicas:validar' expediente.id_practica %}" novalidate data-validar>
+        {% csrf_token %}
+        {% with formulario=form_validar %}{% include 'comun/_campos.html' %}{% endwith %}
+        <button type="submit" class="boton boton-aprobar">Validar y asignar</button>
+    </form>
+    <hr style="margin:20px 0; border:none; border-top:1px solid #cbd5e1">
+    <form method="post" action="{% url 'practicas:rechazar' expediente.id_practica %}" novalidate data-validar>
+        {% csrf_token %}
+        {% with formulario=form_rechazar %}{% include 'comun/_campos.html' %}{% endwith %}
+        <button type="submit" class="boton boton-rechazar">Rechazar solicitud</button>
+    </form>
+</div>
+{% endif %}
+
+<h2 class="seccion">Documentos</h2>
+<div class="tabla-contenedor"><table>
+    <thead><tr><th scope="col">Tipo</th><th scope="col">Archivo</th><th scope="col">Carga</th><th scope="col">Estado</th></tr></thead>
+    <tbody>
+    {% for d in documentos %}
+    <tr><td>{{ d.tipo_documento }}</td>
+        <td><a href="{% url 'practicas:descargar_documento' d.id_documento %}">{{ d.nombre_archivo }}</a></td>
+        <td>{{ d.fecha_carga|date:"d/m/Y H:i" }}</td>
+        <td><span class="estado estado-{{ d.estado_revision }}">{{ d.get_estado_revision_display }}</span>{% if d.observacion %}<br><small>{{ d.observacion }}</small>{% endif %}</td></tr>
+    {% empty %}
+    <tr><td colspan="4">Sin documentos.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+
+<h2 class="seccion">Bitácoras</h2>
+<div class="tabla-contenedor"><table>
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Horario</th><th scope="col">Horas</th><th scope="col">Actividades</th><th scope="col">Estado</th>{% if user.es_secretaria %}<th scope="col">Enlace</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for b in bitacoras %}
+    <tr>
+        <td>{{ b.fecha|date:"d/m/Y" }}</td>
+        <td>{{ b.hora_entrada|time:"H:i"|default:"—" }} - {{ b.hora_salida|time:"H:i"|default:"—" }}</td>
+        <td>{{ b.horas_registradas|floatformat:"-2" }}</td>
+        <td>{{ b.actividades_detalle|linebreaksbr }}</td>
+        <td><span class="estado estado-{{ b.estado_validacion }}">{{ b.get_estado_validacion_display }}</span>
+            {% if b.observacion_supervisor %}<br><small>Observación: {{ b.observacion_supervisor }}</small>{% endif %}</td>
+        {% if user.es_secretaria %}
+        <td>{% if b.estado_validacion == 'Pendiente' %}
+            <form method="post" action="{% url 'practicas:reenviar_enlace' expediente.id_practica %}">
+                {% csrf_token %}<input type="hidden" name="id_bitacora" value="{{ b.id_bitacora }}">
+                <button type="submit" class="boton-enlace">Reenviar enlace</button>
+            </form>{% else %}—{% endif %}</td>
+        {% endif %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">Sin bitácoras registradas.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+
+<h2 class="seccion">Evaluaciones</h2>
+<div class="tabla-contenedor"><table>
+    <thead><tr><th scope="col">Tipo</th><th scope="col">Evaluador</th><th scope="col">Calificación</th><th scope="col">Observaciones</th><th scope="col">Estado</th></tr></thead>
+    <tbody>
+    {% for ev in evaluaciones %}
+    <tr><td>{{ ev.get_tipo_evaluacion_display }}</td>
+        <td>{% if ev.evaluador_usuario %}{{ ev.evaluador_usuario.nombre_completo }}{% else %}{{ ev.evaluador_empresarial.nombre_completo }}{% endif %}</td>
+        <td>{{ ev.calificacion|default:"—" }}</td><td>{{ ev.observaciones|default:"—"|linebreaksbr }}</td>
+        <td><span class="estado estado-{{ ev.estado_evaluacion }}">{{ ev.get_estado_evaluacion_display }}</span></td></tr>
+    {% empty %}
+    <tr><td colspan="5">Sin evaluaciones registradas.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+<div class="acciones">
+    {% if user.es_docente and expediente.estado_practica in 'EnCurso,EnCierre' %}
+    <a class="boton" href="{% url 'evaluaciones:academica' expediente.id_practica %}">Registrar / editar evaluación académica</a>
+    {% endif %}
+    {% if user.es_secretaria and expediente.estado_practica == 'EnCierre' %}
+    <form method="post" action="{% url 'practicas:reenviar_enlace' expediente.id_practica %}">
+        {% csrf_token %}<input type="hidden" name="tipo" value="evaluacion">
+        <button type="submit" class="boton boton-secundario">Reenviar enlace de evaluación laboral</button>
+    </form>
+    {% endif %}
+</div>
+
+{% if user.es_jefe_carrera or user.es_secretaria or user.es_docente %}
+<h2 class="seccion">Requisitos de cierre (RN07)</h2>
+<div class="tarjeta">
+    {% if pendientes_cierre %}
+    <ul style="margin-left:20px">{% for p in pendientes_cierre %}<li>{{ p }}</li>{% endfor %}</ul>
+    {% else %}
+    <p>Todos los requisitos de cierre están cumplidos.</p>
+    {% endif %}
+    {% if form_visacion %}
+    <h3 class="seccion" style="font-size:17px">Visación final (Jefe de Carrera)</h3>
+    <form method="post" action="{% url 'evaluaciones:visar' expediente.id_practica %}">
+        {% csrf_token %}
+        <div class="grupo">
+            <label for="id_observacion">Observaciones (obligatorias si rechaza)</label>
+            <textarea id="id_observacion" name="observacion" rows="3" class="campo"></textarea>
+        </div>
+        <div class="acciones">
+            <button type="submit" name="decision" value="aprobar" class="boton boton-aprobar">Aprobar cierre</button>
+            <button type="submit" name="decision" value="rechazar" class="boton boton-rechazar">Rechazar (reprobar)</button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if auditoria is not None %}
+<h2 class="seccion">Trazabilidad del expediente (auditoría en MongoDB)</h2>
+{% if not auditoria_disponible %}
+<p class="aviso">La auditoría no está disponible en este momento (MongoDB no responde). El resto del sistema sigue operando.</p>
+{% else %}
+<div class="tabla-contenedor"><table>
+    <thead><tr><th scope="col">Fecha y hora</th><th scope="col">Evento</th><th scope="col">Actor</th><th scope="col">Detalle</th><th scope="col">Resultado</th></tr></thead>
+    <tbody>
+    {% for ev in auditoria %}
+    <tr><td>{{ ev.timestamp|date:"d/m/Y H:i:s" }}</td><td>{{ ev.evento }}</td><td>{{ ev.actor.tipo }}</td>
+        <td><small>{% for clave, valor in ev.detalle_cambio.items %}{{ clave }}: {{ valor }}<br>{% endfor %}</small></td>
+        <td>{{ ev.metadatos_sistema.resultado }}</td></tr>
+    {% empty %}
+    <tr><td colspan="5">Sin eventos registrados.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endif %}
+{% endif %}
+{% endblock %}
