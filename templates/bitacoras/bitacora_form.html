@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<h1>{{ titulo }}</h1>
+{% if not expediente or not expediente.permite_bitacoras %}
+<p class="aviso">No tiene una práctica validada o en curso. Podrá registrar bitácoras cuando Secretaría valide su solicitud.</p>
+{% else %}
+<p class="subtitulo">Expediente N° {{ expediente.id_practica }} — {{ expediente.empresa.razon_social }}</p>
+{% if bitacora and bitacora.observacion_supervisor %}
+<p class="aviso">Observación del supervisor: {{ bitacora.observacion_supervisor }}</p>
+{% endif %}
+
+{% if clave_borrador %}
+<div id="aviso-borrador" class="aviso" hidden>
+    Se encontró un borrador guardado en este navegador el <span data-fecha></span>.
+    <div class="acciones">
+        <button type="button" id="recuperar-borrador" class="boton">Recuperar borrador</button>
+        <button type="button" id="descartar-borrador" class="boton boton-secundario">Descartar</button>
+    </div>
+</div>
+{% endif %}
+
+<div class="tarjeta">
+    <form id="form-bitacora" method="post" novalidate data-validar data-clave-borrador="{{ clave_borrador }}"
+          {% if formulario.errors %}data-con-errores="1"{% endif %}>
+        {% csrf_token %}
+        {% include 'comun/_campos.html' %}
+        {% if clave_borrador %}<p id="estado-borrador" class="ayuda" aria-live="polite">El borrador se guarda automáticamente cada 30 segundos en este navegador.</p>{% endif %}
+        <div class="acciones">
+            <button type="submit" class="boton">Enviar a validación</button>
+            <a class="boton boton-secundario" href="{% url 'bitacoras:mis_bitacoras' %}">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/bitacora_autosave.js' %}"></script>{% endblock %}

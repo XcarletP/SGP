@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block titulo %}Validación de bitácora{% endblock %}
+{% block clase_body %}pagina-externa{% endblock %}
+{% block contenido %}
+<h1>Validación de bitácora</h1>
+<p class="subtitulo">Revise las actividades y horas registradas antes de emitir su validación (UI-04).</p>
+
+<div class="tarjeta">
+    <h2 class="seccion" style="margin-top:0">Antecedentes del estudiante</h2>
+    <dl class="datos">
+        <dt>Estudiante</dt><dd>{{ practica.estudiante.nombre_completo }}</dd>
+        <dt>Empresa</dt><dd>{{ practica.empresa.razon_social }}</dd>
+        <dt>Período de práctica</dt><dd>{{ practica.fecha_inicio_practica|date:"d/m/Y" }} al {{ practica.fecha_termino_practica|date:"d/m/Y"|default:"—" }}</dd>
+    </dl>
+</div>
+
+<div class="tarjeta">
+    <h2 class="seccion" style="margin-top:0">Detalle de bitácora</h2>
+    <div class="tabla-contenedor"><table>
+        <thead><tr><th scope="col">Fecha</th><th scope="col">Horario</th><th scope="col">Horas</th><th scope="col">Actividad realizada</th></tr></thead>
+        <tbody><tr>
+            <td>{{ bitacora.fecha|date:"d/m/Y" }}</td>
+            <td>{{ bitacora.hora_entrada|time:"H:i"|default:"—" }} - {{ bitacora.hora_salida|time:"H:i"|default:"—" }}</td>
+            <td>{{ bitacora.horas_registradas|floatformat:"-2" }}</td>
+            <td>{{ bitacora.actividades_detalle|linebreaksbr }}</td>
+        </tr></tbody>
+    </table></div>
+</div>
+
+<div class="tarjeta">
+    <form method="post" id="form-validacion" novalidate data-validar>
+        {% csrf_token %}
+        {% if formulario.non_field_errors or formulario.decision.errors %}<div class="mensaje mensaje-error" role="alert">{% for e in formulario.non_field_errors %}<p>{{ e }}</p>{% endfor %}{% if formulario.decision.errors %}<p>Seleccione "Aprobar" o "Rechazar".</p>{% endif %}</div>{% endif %}
+        <div class="grupo{% if formulario.observacion.errors %} con-error{% endif %}">
+            <label for="id_observacion">Motivo de observación</label>
+            <textarea name="observacion" id="id_observacion" rows="4" class="campo" aria-describedby="ayuda-observacion">{{ formulario.observacion.value|default:"" }}</textarea>
+            <p id="ayuda-observacion" class="ayuda">La observación es obligatoria cuando se rechaza una bitácora.</p>
+            {% for error in formulario.observacion.errors %}<p class="error-campo" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="acciones">
+            <button type="submit" name="decision" value="aprobar" class="boton boton-aprobar">✔ Aprobar</button>
+            <button type="submit" name="decision" value="rechazar" class="boton boton-rechazar">✖ Rechazar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    // Validación inmediata de RN04 (el servidor también la exige)
+    (function () {
+        var formulario = document.getElementById('form-validacion');
+        var decision = null;
+        formulario.querySelectorAll('button[name="decision"]').forEach(function (boton) {
+            boton.addEventListener('click', function () { decision = boton.value; });
+        });
+        formulario.addEventListener('sgp:validar', function (evento) {
+            var observacion = document.getElementById('id_observacion');
+            if (decision === 'rechazar' && !observacion.value.trim()) {
+                evento.detail.marcarError(observacion, 'Debe ingresar el motivo de la observación para rechazar la bitácora.');
+                evento.detail.errores.push(observacion);
+            }
+        });
+    })();
+</script>
+{% endblock %}
