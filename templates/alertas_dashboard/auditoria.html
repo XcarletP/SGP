@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block titulo %}Auditoría{% endblock %}
+{% block contenido %}
+<h1>Auditoría del sistema</h1>
+<p class="subtitulo">Eventos registrados en MongoDB (colección audit_logs). Solo lectura.</p>
+<form method="get" class="tarjeta">
+    <div class="fila-campos">
+        <div class="grupo"><label for="evento">Tipo de evento</label>
+            <select id="evento" name="evento" class="campo"><option value="">Todos</option>
+            {% for tipo in tipos_evento %}<option value="{{ tipo }}" {% if filtro.evento == tipo %}selected{% endif %}>{{ tipo }}</option>{% endfor %}</select></div>
+        <div class="grupo"><label for="desde">Desde</label><input type="date" id="desde" name="desde" class="campo" value="{{ filtro.desde }}"></div>
+        <div class="grupo"><label for="hasta">Hasta</label><input type="date" id="hasta" name="hasta" class="campo" value="{{ filtro.hasta }}"></div>
+    </div>
+    <button type="submit" class="boton">Consultar</button>
+</form>
+{% if not disponible %}
+<p class="aviso">La auditoría no está disponible en este momento (MongoDB no responde).</p>
+{% else %}
+<div class="tabla-contenedor"><table>
+    <thead><tr><th scope="col">Fecha y hora</th><th scope="col">Evento</th><th scope="col">Actor</th><th scope="col">Expediente</th><th scope="col">Detalle</th><th scope="col">Resultado</th></tr></thead>
+    <tbody>
+    {% for ev in eventos %}
+    <tr><td>{{ ev.timestamp|date:"d/m/Y H:i:s" }}</td><td>{{ ev.evento }}</td>
+        <td>{{ ev.actor.tipo }}{% if ev.actor.id_usuario %} #{{ ev.actor.id_usuario }}{% endif %}{% if ev.actor.id_supervisor_empresarial %} #{{ ev.actor.id_supervisor_empresarial }}{% endif %}<br><small>{{ ev.actor.ip_origen|default:"" }}</small></td>
+        <td>{% if ev.contexto_practica %}{{ ev.contexto_practica.id_practica }}{% else %}—{% endif %}</td>
+        <td><small>{% for clave, valor in ev.detalle_cambio.items %}{{ clave }}: {{ valor }}<br>{% endfor %}</small></td>
+        <td>{{ ev.metadatos_sistema.resultado }}</td></tr>
+    {% empty %}
+    <tr><td colspan="6">No hay eventos para el filtro seleccionado.</td></tr>
+    {% endfor %}
+    </tbody>
+</table></div>
+{% endif %}
+{% endblock %}
