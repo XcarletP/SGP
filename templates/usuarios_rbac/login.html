@@ -1,0 +1,79 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión | Instituto Técnico del Pacífico</title>
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <section class="login-panel">
+            <div class="login-content">
+
+                <div class="institution">
+                    <div class="institution-logo" aria-hidden="true">ITP</div>
+                    <div class="institution-name">
+                        <h1>Instituto Técnico del Pacífico</h1>
+                        <p>Sistema de Gestión de Prácticas</p>
+                    </div>
+                </div>
+
+                <h2>Bienvenido al SGP</h2>
+                <p class="login-description">
+                    Ingresa tus credenciales para acceder al sistema.
+                </p>
+
+                {% if messages %}
+                {% for mensaje in messages %}
+                <div class="login-info" role="status">{{ mensaje }}</div>
+                {% endfor %}
+                {% endif %}
+
+                <form method="post" action="{% url 'usuarios_rbac:login' %}" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ next }}">
+
+                    <label for="email">Correo electrónico</label>
+                    <input type="email" id="email" name="email" value="{{ correo }}" autocomplete="username"
+                           placeholder="Ingresa tu correo electrónico" required aria-required="true">
+
+                    <label for="password">Contraseña</label>
+
+                    <div class="password-container">
+                        <input type="password" id="password" name="password" autocomplete="current-password"
+                               placeholder="Ingresa tu contraseña" required aria-required="true">
+
+                        <button type="button" class="toggle-password" aria-label="Mostrar contraseña">
+                            👁
+                        </button>
+                    </div>
+
+                    <div class="login-error" role="alert" {% if error %}style="display: block;"{% endif %}>
+                        {% if error %}{{ error }}{% else %}Correo o contraseña incorrectos.{% endif %}
+                    </div>
+
+                    <button type="submit">Iniciar sesión</button>
+                </form>
+
+                <a href="{% url 'usuarios_rbac:recuperar' %}" class="forgot-password">
+                    ¿Olvidaste tu contraseña?
+                </a>
+            </div>
+        </section>
+
+        <section class="image-panel">
+            <img src="{% static 'img/login-students.jpg' %}" alt="Estudiantes trabajando en equipo">
+        </section>
+
+    </main>
+    <script src="{% static 'js/login.js' %}"></script>
+</body>
+
+</html>
